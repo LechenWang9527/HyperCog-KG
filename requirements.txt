@@ -1,0 +1,5 @@
+# Core runtime & numerical dependencies (tested on Python 3.10 + CUDA 12.6)
+# For GPU runs, install PyTorch matching your CUDA version from https://pytorch.org/get-started/locally/
+torch>=2.1.0
+numpy>=1.23.5,<2.0
+scipy>=1.10.0

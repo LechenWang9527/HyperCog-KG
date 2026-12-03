@@ -1,0 +1,28 @@
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Regenerable heavy GPU artifacts and exploratory outputs
+# (Uncomment or selectively track if distributing checkpoints externally)
+runs/kg_core_upgrade_20261126/pilot_seed42/
+runs/kg_core_upgrade_20261126/confirm_3seed/
+runs/kg_graph_innovation_20261127/ablation_r*/
+runs/kg_graph_innovation_20261127/confirm_3seed/
+runs/kg_core_architecture_ab_20261127/r1_seed42/
+runs/kg_core_architecture_ab_20261127/r2_seed42/
+runs/kg_core_architecture_ab_20261127/r3_seed42/
+runs/kg_core_architecture_ab_20261127/confirm_3seed/
+*.ckpt
+*.pt
+*.pth
+
+# Scratch and IDE files
+_tmp/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,14 @@
+{
+  "group": "control",
+  "mastery": "baseline_rasch",
+  "demand": "control",
+  "demand_mode": "one_minus_cos2",
+  "train_students": 367,
+  "valid_students": 92,
+  "test_students": 115,
+  "train_triples": 483706,
+  "valid_triples": 120336,
+  "test_triples": 150420,
+  "rec_edges": 3670,
+  "selected_mean_demand_cosine": 0.6657873519439411
+}
