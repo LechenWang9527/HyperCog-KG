@@ -1,0 +1,24 @@
+{
+  "policy": "Immutable append-only test evaluation ledger; zero tuning feedback allowed.",
+  "entries": [
+    {
+      "round": 1,
+      "timestamp_utc": "2026-12-15T02:36:01.575254+00:00",
+      "mode": "full115",
+      "students": 115,
+      "tracks": [
+        "track_00_corebal035",
+        "track_A1_strip00",
+        "track_A2_strip01",
+        "track_B_joint_sharp"
+      ],
+      "primary_candidates": [
+        "track_A1_strip00",
+        "track_A2_strip01",
+        "track_B_joint_sharp"
+      ],
+      "summary_relpath": "runs/kg_mainline_test_20261215/full115/comparison/summary.json",
+      "summary_sha256": "daee3df26008be7fa952ee7df93841bf887484c84abce4fceeed15676eb0a5d5"
+    }
+  ]
+}

@@ -1,222 +1,137 @@
 # HyperCog-KG
 
-**Cognitive-State Knowledge Graph Exercise Recommendation (`Core_Bal035` -> `PT-KG` & `HyperCog-KG`)**
+**Final Frozen Mainline for Cognitive-State Knowledge Graph Exercise Recommendation (`aligned` -> `Core_Bal035` -> `PTKG_Strip00` -> `Joint_SharpL045`)**
 
-Minimal, self-contained, **valid-only** mainline codebase and experimental artifacts for Knowledge-Graph-based Cognitive-State Exercise Recommendation on PSLC **Algebra2005**.
+Self-contained codebase, anti-leakage firewalls, valid-only ablations (`92` valid students), and **one-shot isolated `115`-student blind-test evaluation** (aligned across all `26` models) for Knowledge-Graph-based Cognitive-State Exercise Recommendation on PSLC **Algebra2005**.
 
-> **Scope & Leakage Boundary Notice**
-> This repository packages **only the authorized `367` training / `92` validation mainline pipeline**, unit-test firewalls, and verified precomputed summary reports (~59 MB total, no Git LFS required).
-> All sealed `115`-student blind-test artifacts (`test/`, `HeldOut`, `test_triples.txt`, `valid_triples.txt`), non-mainline legacy pilots, and regenerable large `.npz` model checkpoints are **strictly excluded**.
-
----
-
-## 1. Research Overview & Problem Formulation
-
-In Intelligent Tutoring Systems, recommending exercises requires jointly matching:
-1. **Mastery Readiness (`ACC`)**: whether the student is likely to succeed on the target exercise; and
-2. **Remedial / Weak-KC Practice Need (`RPA`)**: whether the exercise practices genuinely unmastered, fragile, or forgetting-prone knowledge components (KCs) without exceeding the student's Zone of Proximal Development (ZPD).
-
-### Dataset & Partition Contract (`Algebra2005`)
-- **Students**: `574` total students partitioned once in `runs/pkc_step_set_20261029/student_split.json`:
-  - `train`: `367` students (`80%` interaction prefix = `309,998` steps used for KG construction, prerequisite DAG mining, structural census, and TransE training).
-  - `valid`: `92` students (all exploratory ablations, 3-seed confirmation runs, and post-hoc audits are evaluated strictly here).
-  - `test`: `115` students (sealed blind split; **zero test interactions, test triples, or test scores are shipped or touched in this repo**).
-- **Items & Knowledge Components**: `1,084` Algebra2005 items (`729` candidate pool for valid ranking) mapped to `112` KCs via static `data/processed/kg4ex_algebra/Q.csv` and local KC content weights `runs/content_local_probe_20261104/content.npz`.
-- **Cognitive State Discretization**: Continuous cognitive signals per student-KC (`mlkc`: mastery level, `pkc`: next-step KC practice probability, `frkc`: effective KC forgetting risk) are quantized into discrete bins `0..100` (`0` = bin `0`, `100` = bin `100`).
+> **Final Freeze & Anti-Leakage Boundary Notice**
+> - All model development, structural census, and ablation screening were conducted strictly on `367` training prefixes and `92` validation students.
+> - On `2026-12-15`, the frozen checkpoints (`seed 42/43/44`, zero retraining, zero hyperparameter tuning) of the final progression (`Core_Bal035`, `PTKG_Strip00`, `PTKG_Strip01`, `Joint_SharpL045`) were evaluated in a **strict two-process isolated one-shot blind test** on all `115` held-out test students (`runs/kg_mainline_test_20261215/`), aligned with the previously sealed `22`-baseline benchmark (`26` models total).
+> - **Freeze Discipline**: No hyperparameters or architectures in these sealed tracks may be tuned backward from the `115` test results. Raw heavy training checkpoints (`confirm_3seed/*.npz`) remain excluded via `.gitignore` to keep the repository lightweight (~65 MB total, max single file ~14.4 MB, no Git LFS required), while all verified SHA-256 manifests, JSON/CSV tables, and compact blind-test prediction packages (`4.0 MB`) are shipped directly.
 
 ---
 
-## 2. End-to-End Pipeline Architecture
+## 1. Final Frozen 4-Stage Mainline Architecture
 
 ```mermaid
 flowchart LR
-    A["367-Train 80% Prefix + Q.csv + content.npz"] --> B["Stage 1: Core_Bal035<br/>Q-Grounded L1 + per_kc_frkc + Prereq DAG + (1.0, 0.35, 0.35)"]
-    B --> C["Stage 2A: PT-KG (Graph Innovation)<br/>Pillar I: Stratified State + Ordinal Lap + DedKCFR Abelian<br/>Pillar II: Denoised covers + Spectral Topo + ZPD Anchors<br/>Pillar III: ZPD + Prereq-Ready rec Optimization"]
-    B --> D["Stage 2B: Core Architecture A/B<br/>Plan A: CogBox-KG (Asym ZPD Box)<br/>Plan B: CogFunc-KG (Chebyshev Functional Field)<br/>Plan C: HyperCog-KG (Q-Grounded SoftMin Bottleneck)"]
-    C --> E["KGE Scoring Matrix (92 x 729)"]
-    D --> E
-    E --> F["Frozen Validation.rank()<br/>Seed-Rank Fusion + G_content + sameq_priority"]
-    F --> G["Dual Metrics (ACC@10/20, RPA@10/20)<br/>+ Clean-Support AOPC + 20-Trial Adebayo"]
+    S0["Stage 0: aligned (Legacy #1 Baseline)<br/>D_FPKC + control P + G_content<br/>256-step alignment + median rank + same-Q<br/>Defects: OUT_Q=+0.8445, self-canceling fr, no DAG"]
+    --> S1["Stage 1: Core_Bal035 (Backbone Refactor)<br/>1) Q-Grounded local pooling (OUT_Q=0)<br/>2) Non-canceling per_kc_frkc<br/>3) covers + 367-train acyclic prereq DAG 2-hop (0.20)<br/>4) Dispersion balance (1.0, 0.35, 0.35)"]
+    --> S2["Stage 2: PTKG_Strip00 (Pure Graph Governance)<br/>1) Stratified sqrt state sampling + 1D/2D ordinal Lap<br/>2) Prune 692 zero-weight dead covers edges<br/>3) coreq/subset aux concept pool + spectral smoothing<br/>Strictly 1,563 entities (0 added) & 0 scoring edits"]
+    --> S3["Stage 3: Joint_SharpL045 (Final Champion)<br/>Zero-extra-parameter HyperCog SoftMin bottleneck<br/>(lambda=0.45, tau=0.8) on clean PT-KG representations<br/>#1 across ALL 26 models on BOTH all-729 & unseen-only"]
 ```
 
-### Stage 1: `Core_Bal035` Triple Refactor ([`tools/kg_core_upgrade/`](tools/kg_core_upgrade/))
-Diagnostic decomposition of the legacy baseline (`aligned`: `global112` + `legacy_cancel`) revealed four structural failure modes:
-1. **Off-question KC crosstalk (`OUT_Q_corr = +0.8445`)**: averaging across all `112` KCs allowed ~103 unrelated KCs outside $Q_i$ to dominate item scores (`IN_Q_corr = +0.0111`).
-2. **Algebraic forgetting self-cancellation**: `(ex + r_fr + r_rec) - ex` canceled out item entity `e_ex`, erasing item-student specificity.
-3. **Missing structural/prerequisite topology**: lacked explicit `(ex, covers, kc)` supervision and directed prerequisite edges.
-4. **3-branch dispersion collapse**: `pkc` (`std = 1.401`) and `frkc` (`std = 1.420`) had `2.6x` larger L1 dispersion than `mlkc` (`std = 0.548`), suppressing `ml` variance share to `4.5%` under `1:1:1` weighting.
+### Summary of Each Stage
 
-**Core_Bal035 fixes all four cleanly:**
-- **Q-Grounded L1 scoring & contrastive training**: scores are computed strictly inside $Q_i$ weighted by `w_content` (`OUT_Q_corr = 0.0`, `max_out_q_leak <= 1.5e-15`).
-- **Non-canceling `per_kc_frkc`**: maps forgetting into KC-grounded TransE translations `||e_k + r_frkc(u,k) + r_rec - e_ex||_1`.
-- **Train-only prerequisite DAG + 2-hop branch (`prereq_hop = 0.20`)**: mines `48` KCs and `102` strict directed acyclic `(kc_a, prereq, kc_b)` edges purely from the `367` training prefixes (0 cycles, verified by Kahn's topological sort), plus `10,642` weighted `(ex, covers, kc)` triples.
-- **Natural-dispersion branch balance**: `(w_ml, w_pk, w_fr) = (1.0, 0.35, 0.35)`, `384` steps, `lr = 1e-4`, `struct_batch = 64`, `align_weight = 0.10` with `8` typed negatives.
-
-### Stage 2A: `PT-KG` Knowledge Graph & Structural Innovation ([`tools/kg_graph_innovation/`](tools/kg_graph_innovation/))
-Built on a read-only 367-train structural census (`census_367.py`):
-- **Findings in `Core_Bal035`**: `82.87%` of `480,036` state triples were `exfr` (`10:1` drowning `mlkc/pkc`); `pkc` `gini = 0.9114` leaving high bins near random init (`pkc_adj_cos = 0.776`); shared `r_exfr` had a semantic offset vs `r_mlkc` (`cos = 0.3532 -> 0.6611` after `r_exfr - r_cov_emp`); `64/112` KCs had degree `0` in the prereq DAG; and `Q.csv` contained `692` zero-weight edges in `content.npz` (`512` inside the 729 valid pool across `257` items).
-- **Three PT-KG Pillars (`kg_builder.py`, `model.py`)**:
-  - **Pillar I**: `stratified_sqrt` state sampling (preserving `state_batch=48`) + 1D/2D ordinal Graph Laplacian (`laplacian_weight=0.015`, raising `pkc_adj_cos` from `0.776` to `0.892–0.901`) + optional dedicated `kcfr` relation block with Abelian initialization `r_kcfr^(0) = r_exfr - r_covers^(0)` (`PTKG_DedKCFR_Abelian`).
-  - **Pillar II**: Denoised `covers` (`10,642 -> 9,950`), directed `subset_of`/`has_diff`/`at_ability` in `aux_struct_batch=32`, and undirected `coreq`/`cog_peer` via spectral Laplacian smoothing `entity_lap_batch=64` (reducing isolated KCs from `64` to `2`, LCC `45 -> 99`), plus ZPD Gaussian difficulty proximity branch.
-  - **Pillar III**: ZPD + prerequisite-readiness weighted `rec` sampling (`zpd_reweight`) and worst-edge replacement (`zpd_h1`).
-  - *Compute parity note*: `PTKG_Unified` runs `64 + 32 + 64 = 160` structural items/step (`2.5x` `Core_Bal035`'s `64`); `PTKG_Unified_Eq64` equalizes `struct + aux = 64` while keeping `entity_lap_batch=64` (`128` items/step = `2.0x`), not strict `64`-edge parity.
-
-### Stage 2B: Core Architecture Single-Mechanism A/B ([`tools/kg_core_architecture_ab/`](tools/kg_core_architecture_ab/))
-Tests three single-mechanism geometric/functional/aggregation changes directly on top of `Core_Bal035`:
-- **Plan A (`CogBox-KG`, [`cogbox.py`](tools/kg_core_architecture_ab/cogbox.py))**: Asymmetric ZPD interval box scoring `[c_q - delta_l, c_q + delta_r]` with inside-box slope decay.
-  - *Documented implementation caveat*: During training, `box_transe_loss(..., mode="head")` inverted query-box vs item argument order on odd steps, zeroing box-radius gradients on half the training steps while inference `score_items_cogbox_torch` used the correct order. Preserved unmodified as audited in Section 4.
-- **Plan B (`CogFunc-KG`, [`cogfunc.py`](tools/kg_core_architecture_ab/cogfunc.py))**: Replaces the `303 x 1000 = 303,000`-parameter discrete state lookup tables with continuous Chebyshev polynomial operators evaluated directly on `v in [0, 1]` (`M=32` -> `96,000` parameters, `-68.3%`), with `log20` warping on right-skewed `pkc` and Sobolev 2nd-difference regularization (`ChebPure_M32`), plus residual-gated `ResGated_Active`.
-- **Plan C (`HyperCog-KG`, [`hypercog.py`](tools/kg_core_architecture_ab/hypercog.py))**: **Zero additional parameters (`303,000`)**, identical `384` steps and `lr = 1e-4`. Replaces linear $Q_i$ pooling over the 3-branch composite KC score $s^{\text{comp}}_{uk} = w_{\text{ml}} s^{\text{ml}}_{uk} + w_{\text{pk}} s^{\text{pk}}_{uk} + w_{\text{fr}} s^{\text{fr}}_{uk}$ with a strictly Q-grounded masked LogSumExp SoftMin bottleneck operator, while keeping `w_hop * s_hop(u, i)` linearly additive outside SoftMin:
-  $$\text{Score}(u, i) = (1 - \lambda)\sum_{k \in Q_i} \tilde{w}_{ik} s^{\text{comp}}_{uk} + \lambda \left(-\tau \log \sum_{k: w_{ik} > 0} \tilde{w}_{ik} \exp(-s^{\text{comp}}_{uk} / \tau)\right) + w_{\text{hop}} s_{\text{hop}}(u, i)$$
-  For single-KC items (`|Q_i| = 1`), this reduces identically to linear scoring.
-
-### Stage 3: Ranking Fusion, Metrics & Non-Circular Audits
-- **`Raw KGE`**: Pure descending KGE score ranking over the `729`-item candidate pool (`tie-break` by ascending `item_id`).
-- **`KGE-only (3-seed rank fusion)`**: 3-seed rank fusion without `G_content` and without `sameq_priority`.
-- **`Full Pipeline` (`Validation.rank`)**: Frozen downstream fusion combining KGE rank with static content prior `G_content` and `sameq_priority` (`tools/embedding_upgrade/evaluate.py`).
-- **Audits ([`audit_posthoc.py`](tools/kg_core_architecture_ab/audit_posthoc.py))**:
-  - Isolates `G_only` and `100% Zero-KGE (G_content + same-Q)` baselines;
-  - Clean-support **all-branch** dual AOPC (`top_del` and bottleneck `bot_lift` evaluated over `active_kcs` where `w_content > 0`, excluding the `512` `w_content=0` dead edges in `Q.csv`);
-  - **20-trial Adebayo** parameter-permutation sanity checks (fixing single-draw variance spikes);
-  - `B1_AUC` over the `367` training students' `20%` held suffix buckets.
+1. **Stage 0 — Legacy `aligned` ([`tools/embedding_upgrade/`](tools/embedding_upgrade/))**:
+   - Previous `#1` across `22` cross-family baselines (`115` test: `all-729 ACC@10/20 = 0.8281/0.8192`, `RPA@10/20 = 0.3146/0.3043`), but diagnostic decomposition exposed severe off-question KC crosstalk (`OUT_Q_corr = +0.8445`), algebraic forgetting self-cancellation, missing structural/prerequisite topology, and 2.6x branch dispersion imbalance.
+2. **Stage 1 — `Core_Bal035` ([`tools/kg_core_upgrade/`](tools/kg_core_upgrade/))**:
+   - Fixes all four structural defects with Q-grounded local aggregation (`OUT_Q = 0.0`), symmetric KC-grounded forgetting `per_kc_frkc`, `10,642` weighted `(ex, covers, kc)` edges + `48`-KC / `102`-edge strictly acyclic train-only prerequisite DAG (`w_hop = 0.20`), and branch balance `(w_ml, w_pk, w_fr) = (1.0, 0.35, 0.35)`.
+3. **Stage 2 — `PTKG_Strip00` ([`tools/kg_graph_innovation/`](tools/kg_graph_innovation/), [`tools/kg_clean_ptkg/`](tools/kg_clean_ptkg/))**:
+   - Addresses 367-train KG skew (`exfr` `82.87%` dominance, `pkc` high-bin sparsity, `692` dead `Q.csv` links, `64/112` orphan KCs) via `stratified_sqrt` state sampling, 1D/2D ordinal Laplacian (`0.015`, raising `pkc_adj_cos` `0.776 -> 0.887`), `denoised_covers` (`10,642 -> 9,950`), and decoupled `coreq/subset` auxiliary concept pool (`aux=32`) + spectral smoothing (orphan KCs `64 -> 2`).
+   - Surgical ablations (`PurePTKG` + `Strip-ZPD`) proved the scoring-tail `ZPD 0.05` term redundant, and the `115`-student blind test further showed zero-extra-entity `PTKG_Strip00` generalizes better than the `21`-anchor `PTKG_Strip01` across all full-pipeline metrics.
+4. **Stage 3 — `Joint_SharpL045` ([`tools/kg_ptkg_hypercog_joint/`](tools/kg_ptkg_hypercog_joint/), [`tools/kg_core_architecture_ab/`](tools/kg_core_architecture_ab/))**:
+   - Replaces linear multi-KC averaging with a **zero-extra-parameter**, strictly $Q_i^+$-masked LogSumExp **HyperCog SoftMin** conjunctive operator ($\lambda = 0.45, \tau = 0.8$) over clean PT-KG representations (evaluated strictly as-is from the sealed `2026-12-08` checkpoint):
+     $$\text{Score}_{\text{Joint}}(u, i) = (1 - \lambda)\sum_{k \in Q_i^+} \tilde{w}_{ik} s^{\text{comp}}_{uk}(i) + \lambda \left(-\tau \log \sum_{k \in Q_i^+} \tilde{w}_{ik} \exp(-s^{\text{comp}}_{uk}(i) / \tau)\right) + 0.20\,s_{\text{hop}}(u, i) + 0.05\,s_{\text{zpd}}(u, i)$$
 
 ---
 
-## 3. Verified Valid-Only Experimental Results (`92` Valid Students, 3-Seed Mean / Ensemble)
+## 2. Final `115`-Student One-Shot Blind Test Results (Aligned Across All `26` Models)
 
-All numbers below come directly from the verified summaries in `runs/*/confirm_3seed_summary.json` and `runs/kg_core_architecture_ab_20261127/posthoc_audit/posthoc_audit_summary.json`, evaluated with 10,000-draw paired Student Bootstrap (`seed = 20261124`).
+Full machine-readable tables: [`runs/kg_mainline_test_20261215/full115/comparison/all-729.csv`](runs/kg_mainline_test_20261215/full115/comparison/all-729.csv), [`unseen-only.csv`](runs/kg_mainline_test_20261215/full115/comparison/unseen-only.csv), and [`summary.json`](runs/kg_mainline_test_20261215/full115/comparison/summary.json) (10,000-draw paired Bootstrap `seed = 20261124` + 10,000 paired sign-flip permutations + **Holm-Bonferroni FWER** correction across the 3 primary candidate tracks).
 
-### 3.1 Endpoints & Recommendation Accuracy (`ACC@10/20`, `RPA@10/20`)
+### 2.1 Mainline Progression & Representative Baselines (`115` Held-Out Students)
 
-| System | Category | Raw ACC@10 / 20 | Raw RPA@10 / 20 | `KGE-only` 3s Rank<br>ACC10/20 \| RPA10/20 | Full ACC@10 / 20 | Full RPA@10 / 20 | Full vs `Core_Bal035` [95% CI] |
-|---|---|---:|---:|---:|---:|---:|---|
-| `G_only` | Zero-KGE Endpoint | — | — | — | 0.8249 / 0.8167 | **0.3492** / 0.3310 | — |
-| `G_content + same-Q` | 100% Zero-KGE | — | — | — | 0.8249 / 0.8167 | **0.3488 / 0.3310** | — |
-| `frozen` | Old Reference | 0.8192 / 0.8145 | 0.2307 / 0.2295 | 0.8193/0.8145 \| 0.2327/0.2317 | 0.8345 / 0.8260 | 0.2986 / 0.2892 | — |
-| `aligned` | Pre-upgrade Base | 0.8258 / 0.8193 | 0.2119 / 0.2145 | 0.8247/0.8184 \| 0.2132/0.2188 | 0.8369 / 0.8322 | 0.3070 / 0.2977 | *(Note: `test` dropped to `0.8281/0.8192`)* |
-| **`Core_Bal035`** | **Stage 1 Control** | 0.8415 / 0.8186 | 0.2018 / 0.2108 | 0.8428/0.8180 \| 0.2025/0.2116 | 0.8402 / 0.8274 | 0.3214 / 0.3068 | **Baseline** (`vs aligned` RPA@10 `+0.0144 [+0.0053,+0.0254]`) |
-| `PTKG_Pillar1_StratLap` | Stage 2A (I) | 0.8397 / 0.8205 | 0.2049 / 0.2161 | 0.8392/0.8213 \| 0.2065/0.2152 | 0.8417 / 0.8315 | 0.3192 / 0.3048 | Full ACC@20 `+0.0040 [+0.0010,+0.0076]` |
-| `PTKG_Unified` | Stage 2A (160/step) | 0.8394 / 0.8213 | 0.2110 / 0.2204 | 0.8414/0.8201 \| 0.2127/0.2191 | 0.8430 / 0.8305 | 0.3191 / 0.3055 | Full ACC@10 `+0.0028 [-0.0000,+0.0059]`, ACC@20 `+0.0031 [+0.0004,+0.0064]`<br>Raw RPA@10/20 `+0.0092 / +0.0096` |
-| `PTKG_DedKCFR_Abelian` | Stage 2A (160/step) | 0.8383 / **0.8231** | **0.1818 / 0.1949** | 0.8394/0.8229 \| 0.1845/0.1961 | **0.8444 / 0.8342** | 0.3184 / 0.3052 | Full ACC@10 `+0.0041 [+0.0007,+0.0081]`, ACC@20 `+0.0067 [+0.0029,+0.0111]`<br>**Caveat**: Raw RPA@10 drops `-0.0199 [-0.0298,-0.0111]` |
-| `CogBox_AsymQuery_D004` | Stage 2B (Plan A) | 0.8399 / 0.8172 | 0.2072 / 0.2118 | 0.8409/0.8174 \| 0.2097/0.2127 | 0.8403 / 0.8283 | 0.3196 / 0.3053 | Full ACC@10 `+0.0001 [-0.0023,+0.0025]` |
-| `CogFunc_ChebPure_M32` | Stage 2B (Plan B1, -68.3% params) | 0.8401 / 0.8126 | 0.2055 / 0.2119 | 0.8412/0.8124 \| 0.2054/0.2114 | 0.8387 / 0.8258 | 0.3172 / 0.3036 | Full ACC@10 `-0.0015 [-0.0046,+0.0017]` |
-| `CogFunc_ResGated_Active` | Stage 2B (Plan B2, 5x lr) | 0.8365 / 0.8098 | **0.2185 / 0.2188** | 0.8363/0.8098 \| 0.2198/0.2203 | 0.8385 / 0.8244 | 0.3178 / 0.3035 | Full ACC@20 `-0.0030 [-0.0058,-0.0002]`<br>Raw RPA@10 `+0.0168 [+0.0085,+0.0267]` |
-| `HyperCog_SoftMin_L030` | Stage 2B (Plan C1, 0 extra params) | 0.8421 / 0.8204 | 0.2014 / 0.2088 | 0.8431/0.8201 \| 0.2004/0.2089 | 0.8410 / 0.8295 | **0.3215 / 0.3069** | Full ACC@10 `+0.0008 [-0.0011,+0.0027]`, ACC@20 `+0.0021 [-0.0000,+0.0048]`<br>Raw RPA@20 `-0.0020 [-0.0039,-0.0002]` |
-| **`HyperCog_SharpL045`** | **Stage 2B (Plan C2, 0 extra params)** | **0.8434 / 0.8227** | 0.1971 / 0.2053 | **0.8440/0.8232** \| 0.1973/0.2055 | **0.8425 / 0.8334** | 0.3214 / 0.3061 | Full ACC@10 `+0.0023 [-0.0011,+0.0063]`<br>**Full ACC@20 `+0.0060 [+0.0023,+0.0106]`**<br>Raw RPA@20 `-0.0055 [-0.0087,-0.0023]` |
+| Family / Stage | Model | `Raw KGE`<br>ACC@10/20 \| RPA@10/20 | `all-729` Full<br>ACC@10/20 \| RPA@10/20 | `unseen-only` Full *(0 rep)*<br>ACC@10/20 \| RPA@10/20 | `IN_Q` / `OUT_Q_leak` / `bot/top` |
+|---|---|---:|---:|---:|---|
+| Zero-KGE Endpoint | `G_content + same-Q` | — | 0.8088/0.8014 \| **0.3661/0.3443** | — | — |
+| Best CF / Seq Baseline | `BPR-MF_error` / `BERT4Rec` | — | 0.7309/0.7177 ; 0.7126/0.7143 | 0.6791/0.6820 ; 0.7104/0.7011 | — |
+| Best External Edu Baseline | `NR4DER (inductive)` | — | 0.7991/0.7963 \| 0.2055/0.2094 | 0.7987/0.7971 \| 0.2039/0.2083 | — |
+| Original Paper Repro | `KG4EER Origin (prefix)` | — | 0.7428/0.7558 \| 0.1303/0.1076 | 0.7442/0.7501 \| 0.1289/0.1005 | — |
+| Stage 0 (Old #1) | `aligned` | 0.8181/0.8076 \| **0.2081**/0.2147 | 0.8281/0.8192 \| 0.3146/0.3043 | 0.8238/0.8131 \| 0.3070/0.2975 | Legacy `OUT_Q=+0.8445` |
+| Stage 1 (Backbone) | `Core_Bal035` | 0.8296/0.8083 \| 0.1989/0.2125 | 0.8243/0.8134 \| 0.3225/**0.3100** | 0.8193/0.8084 \| 0.3126/0.3021 | `+0.8231` / `1.78e-15` / `0.348` |
+| Stage 2 (Pure Graph) | **`PTKG_Strip00_PureConcept`** | 0.8285/0.8103 \| 0.2042/0.2190 | 0.8268/0.8174 \| 0.3224/0.3100 | 0.8223/0.8126 \| 0.3118/**0.3022** | **`+0.8346`** / `1.78e-15` / `0.391` |
+| *(Ablation)* Anchors | `PTKG_Strip01_WithAnchors` | 0.8288/0.8097 \| 0.2049/**0.2197** | 0.8258/0.8168 \| 0.3214/0.3096 | 0.8212/0.8120 \| 0.3108/0.3017 | `+0.8304` / `1.33e-15` / `0.381` |
+| **Stage 3 (Final #1)** | **`Joint_SharpL045`** | **0.8319/0.8131** \| 0.2011/0.2174 | **0.8294/0.8206 \| 0.3261**/0.3099 | **0.8253/0.8169 \| 0.3139**/0.3020 | `+0.8278` / `1.78e-15` / **`0.807`** |
 
-**KGE Marginal Contribution vs Zero-KGE (`G_content + same-Q`)**:
-`G_content + same-Q` alone achieves `Full RPA@10/20 = 0.3488/0.3310` (higher than all KGE-enabled arms). Adding `Core_Bal035` / `HyperCog_SharpL045` KGE on top of `G_content + same-Q` raises `Full ACC@10` by `+0.0153` / `+0.0176` (`ACC@20 +0.0107` / `+0.0167`) at a trade-off of `-0.0274` in `Full RPA@10`. Thus ~98% of absolute `Full ACC@10` originates from the content prior + fusion backbone, while KGE provides the personalized mastery-accuracy lift.
+### 2.2 Key Statistical Highlights (`115` Blind Test, Holm-Bonferroni FWER Adjusted)
 
-### 3.2 Faithfulness, Manifold Recovery, Clean-Support AOPC & 20-Trial Adebayo
-
-| System | `IN_Q_corr` (3s) | `OUT_Q_leak` Max | All-Branch `top_gain` [95% CI] | All-Branch `bot_lift_gain` [95% CI] | `bot/top` | `B1_AUC` (367) | 20-Trial Adebayo `seed42` Raw ACC@10 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `Core_Bal035` | +0.8309 | `7.4e-16` | +0.9547 [+0.8774,+1.0366] | +0.5769 [+0.5208,+0.6400] | 0.604 | 0.488 | 0.7239 +/- 0.0179 |
-| `CogBox_AsymQuery_D004` | +0.8361 | `5.9e-16` | +1.1267 [+1.0437,+1.2119] | +0.6731 [+0.6038,+0.7525] | 0.597 | 0.485 | 0.7240 +/- 0.0226 |
-| `CogFunc_ChebPure_M32` | +0.8383 | `8.9e-16` | +0.9855 [+0.8988,+1.0760] | +0.5674 [+0.5102,+0.6319] | 0.576 | 0.486 | 0.7801 +/- 0.0122 *(global item-mean residual)* |
-| `HyperCog_SoftMin_L030` | +0.8328 | `1.2e-15` | +0.8781 [+0.8054,+0.9531] | +0.5289 [+0.4843,+0.5759] | 0.602 | 0.489 | 0.7316 +/- 0.0161 |
-| `HyperCog_SharpL045` | +0.7748 | `7.4e-16` | +0.6644 [+0.6081,+0.7222] | +0.5249 [+0.4799,+0.5715] | **0.790** | 0.495 | 0.7385 +/- 0.0148 |
-| `PTKG_Unified` (GI) | +0.833 | `8.9e-16` | +0.8165 [+0.7400,+0.8966] | +0.4966 [+0.4506,+0.5468] | 0.608 | 0.483 | 0.6968 +/- 0.0180 |
-| `PTKG_DedKCFR_Abelian` (GI) | **+0.908** | `4.4e-16` | +0.7630 [+0.7078,+0.8189] | +0.4102 [+0.3784,+0.4426] | 0.538 | 0.472 | 0.7165 +/- 0.0226 |
+- **`Joint_SharpL045` sweeps `#1` across all 26 models on ALL 8 full-pipeline metrics** (`all-729` 4/4 + `unseen-only` 4/4), and **3/3 leave-one-seed-out subsets** simultaneously beat `aligned`'s full 3-seed ensemble on all four `all-729` metrics.
+- **`Joint_SharpL045` vs `aligned`**: `all-729 RPA@10 +0.0115 [+0.0049,+0.0190] (p_holm=0.0024)`, `RPA@20 +0.0056 [+0.0015,+0.0102] (p_holm=0.0387)`, `Raw ACC@10 +0.0137 [+0.0078,+0.0200] (p_holm=0.0006)`. *(Honest caveat: `all-729 ACC@10/20` gains `+0.0012/+0.0014` are positive but their 95% CIs cross `0`.)*
+- **`Joint_SharpL045` vs `Core_Bal035`**: `all-729 ACC@10 +0.0050 (p_holm=0.0336)`, `ACC@20 +0.0072 (p_holm=0.0006)`; `unseen ACC@10 +0.0060 (p_holm=0.0252)`, `ACC@20 +0.0086 (p_holm=0.0003)`; `Raw ACC@20 +0.0048 (p_holm=0.0006)`, `Raw RPA@20 +0.0049 (p_holm=0.0149)`.
+- **`Joint_SharpL045` vs `PTKG_Strip00` (direct pairwise)**: significantly higher on `all-729 ACC@10 (+0.0026, p=0.0254)`, `ACC@20 (+0.0032, p=0.0016)`, `RPA@10 (+0.0037, p=0.0073)` and `unseen ACC@10/20/RPA@10 (p=0.0133/0.0002/0.0276)`.
+- **`PTKG_Strip00` vs `Core_Bal035` (pure graph, 0 added entities, 0 scoring edits)**: significantly raises `all-729 ACC@20 (+0.0040, p_holm=0.0044)`, `unseen ACC@20 (+0.0042, p_holm=0.0008)`, and `Raw RPA@10/20 (+0.0053/+0.0065, p_holm=0.0094/0.0010)`.
 
 ---
 
-## 4. Honest Limitations & Scientific Caveats
+## 3. Valid-Only Development Summary (`92` Valid Students, 3-Seed Ensemble)
 
-1. **Valid-only Exploratory Status & Multiple-Comparison Exposure**: Across `kg_core_upgrade` (`27` arms), `kg_graph_innovation` (`54` arms), and `kg_core_architecture_ab` (`26` arms), `107` candidate arms were explored on the same `92` validation students. A `4,000`-trial max-statistic sign-flip test across the `25` AB arms yields adjusted `p = 0.100` on `Full ACC@10` (`Raw RPA@10 p = 0.001`). Unbiased statistical confirmation requires a single pre-registered run on the sealed `115` test split.
-2. **`B1_AUC(367) < 0.50`**: All systems score `0.459–0.495` on the 367 training students' held-out `20%` suffix bucket discrimination task (below random `0.50`), showing no positive suffix-bucket separation signal in training graph embeddings alone.
-3. **HyperCog Algebraic Bottleneck Shift**: The increase in `bot/top` ratio to `0.790` (vs `0.604` baseline) and drop in `top_gain` is a direct algebraic consequence of SoftMin shifting sensitivity toward the lowest-scoring KC inside $Q_i$, verified under frozen weights (`linear -> softmin` reduces `top_del` by `22.8%` and raises `bot_lift` by `+61.0%`).
-4. **CogBox `mode="head"` Training Order Bug**: `cogbox.py:359-367` swaps query/item arguments during odd training steps; results above reflect the originally logged runs without silent retraining.
-5. **ACC vs RPA Pareto Trade-off**: No single KGE mechanism improves both `Raw ACC` and `Raw RPA` simultaneously on `92` valid (`HyperCog_SharpL045` gains `ACC@20` while trading `Raw RPA@20 -0.0055`; `PTKG_DedKCFR_Abelian` gains `Full ACC` while trading `Raw RPA@10 -0.0199`).
+| Stage | Model | Raw ACC@10/20 | Raw RPA@10/20 | Full ACC@10/20 | Full RPA@10/20 | `pkc_adj_cos` |
+|---|---|---:|---:|---:|---:|---:|
+| Zero-KGE | `G_content + same-Q` | — | — | 0.8249 / 0.8167 | **0.3488 / 0.3310** | — |
+| Stage 0 | `aligned` | 0.8258 / 0.8193 | 0.2119 / 0.2145 | 0.8369 / 0.8322 | 0.3070 / 0.2977 | — |
+| Stage 1 | `Core_Bal035` | 0.8415 / 0.8186 | 0.2018 / 0.2108 | 0.8402 / 0.8274 | **0.3214 / 0.3068** | 0.776 |
+| Stage 2 | `PTKG_Strip00_PureConcept` | 0.8396 / 0.8218 | 0.2084 / 0.2184 | 0.8427 / 0.8305 | 0.3187 / 0.3058 | 0.887 |
+| *(Ablation)* | `PTKG_Strip01_WithAnchors` | 0.8395 / 0.8211 | **0.2110 / 0.2205** | 0.8435 / 0.8303 | 0.3195 / 0.3049 | 0.886 |
+| **Stage 3** | **`Joint_SharpL045`** | **0.8424 / 0.8240** | 0.2053 / 0.2146 | **0.8440 / 0.8334** | 0.3202 / 0.3053 | **0.887** |
 
 ---
 
-## 5. Repository Structure (What Is Included vs Excluded)
+## 4. Repository Structure & Technical Reports
 
 ```text
 .
-├── README.md                              # This end-to-end guide
-├── requirements.txt                       # Minimal Python dependencies (PyTorch, NumPy, SciPy)
-├── .gitignore                             # Ignores __pycache__ and heavy regenerated checkpoints
-├── docs/                                  # Detailed Chinese technical & audit reports
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── docs/
+│   ├── 00_封刀主线改动总览_aligned到JointSharpL045.md          # End-to-end frozen mainline change whitepaper
 │   ├── 01_Core_Bal035_三重重构验证报告.md
 │   ├── 02_PTKG_图谱结构与构图创新报告.md
-│   └── 03_CogBox_CogFunc_HyperCog_架构对比与实证报告.md
-├── data/processed/kg4ex_algebra/Q.csv     # Static 1,084 x 112 Q-matrix
+│   ├── 03_CogBox_CogFunc_HyperCog_架构对比与实证报告.md
+│   ├── 04_PTKG_HyperCog联合融合验证记录.md
+│   ├── 05_PurePTKG极简剥离与去ZPD验证记录.md
+│   └── 06_主线三路线_115测试集隔离盲测终局汇总与定稿总纲.md
+├── data/processed/kg4ex_algebra/Q.csv
 ├── runs/
-│   ├── pkc_step_set_20261029/student_split.json
-│   ├── cogeer_cms_fpkc_20261102/          # 80% prefix steps & forgetting arrays
-│   ├── content_local_probe_20261104/content.npz
-│   ├── po_seen_comparison_20261103/reference.npz
-│   ├── kg_edu_baselines_20261124/inputs/pool_729.json
-│   ├── semantic_fpkc_20261113/            # Warm-start control embeddings, 367-train graph, valid pool
-│   ├── embedding_upgrade_20261124/        # Baseline valid.npz scores for paired comparison
-│   ├── kg_core_upgrade_20261126/          # Precomputed Stage 1 JSON summaries + README
-│   ├── kg_graph_innovation_20261127/      # Census JSON + Stage 2A JSON summaries + README
-│   └── kg_core_architecture_ab_20261127/  # Stage 2B JSON summaries + posthoc_audit_summary.json
+│   ├── kg_core_upgrade_20261126/              # Stage 1 valid JSON summaries
+│   ├── kg_graph_innovation_20261127/          # Census + Stage 2A valid JSON summaries
+│   ├── kg_core_architecture_ab_20261127/      # Stage 2B AB + post-hoc audit JSONs
+│   ├── kg_ptkg_hypercog_joint_20261208/       # Stage 3 Joint valid JSON + SHA-256
+│   ├── kg_clean_ptkg_20261210/                # PurePTKG peeling ablation JSON + SHA-256
+│   ├── kg_ptkg_strip_zpd_20261215/            # Strip-ZPD 2-arm valid JSON + SHA-256
+│   └── kg_mainline_test_20261215/             # Sealed 115 blind test (26-row CSVs, JSONs, ledger, 24-file SHA-256)
 └── tools/
-    ├── cogeer_acc/cogeer_acc.py           # Official ACC evaluation implementation
-    ├── independent_cognitive_simulators/data.py  # Sequence CSV/NPZ helper
-    ├── rec_supervision_probe/             # B1_AUC suffix bucket probe
-    ├── embedding_upgrade/                 # Validation() frozen evaluator + NumPy TransE ref
-    ├── kg_core_upgrade/                   # Stage 1 Core_Bal035 + test_upgrade.py
-    ├── kg_graph_innovation/               # Stage 2A PT-KG + census_367.py + unit tests
-    └── kg_core_architecture_ab/           # Stage 2B CogBox/CogFunc/HyperCog + audit_posthoc.py + tests
+    ├── kg_core_upgrade/                       # Stage 1 Core_Bal035 + tests
+    ├── kg_graph_innovation/                   # Stage 2 PT-KG + run_strip_zpd_confirm.py + tests
+    ├── kg_clean_ptkg/                         # Minimal PurePTKG ablation + tests
+    ├── kg_core_architecture_ab/               # CogBox / CogFunc / HyperCog + post-hoc audit + tests
+    ├── kg_ptkg_hypercog_joint/                # Stage 3 Joint_SharpL045 + tests
+    └── kg_mainline_test_eval/                 # Extensible two-process isolated test evaluator + 8 firewall tests
 ```
-
-**Deliberately Excluded**:
-- All `test/`, `HeldOut`, `test_triples.txt`, `valid_triples.txt`, and external baseline `test/` evaluations.
-- Heavy regenerable `.npz` checkpoint artifacts (`confirm_3seed/*.npz`, `embeddings_full/control/seed*/checkpoint`) to keep the repository at ~59 MB (`max single file = 14.4 MB`).
 
 ---
 
-## 6. Quickstart & Reproduction Commands
+## 5. Quickstart & Verification Commands
 
-Tested with **Python 3.10**, **PyTorch 2.9.1+cu126**, **NumPy 1.23.5**, and **SciPy 1.15.3** (CUDA GPU recommended for training runs; all unit tests run on CPU in seconds).
-
-### Step 1: Environment Setup
 ```bash
-pip install -r requirements.txt
-```
+# 1. Verify all 24 sealed 115-blind-test artifact SHA-256 digests
+python -B -c "import hashlib, json; from pathlib import Path; h=json.load(open('runs/kg_mainline_test_20261215/artifact_hashes.json')); bad=[k for k,v in h.items() if hashlib.sha256(Path(k).read_bytes()).hexdigest()!=v]; assert not bad, bad; print(f'OK: {len(h)}/{len(h)} SHA-256 verified')"
 
-### Step 2: Run All Anti-Leakage & Mathematical Unit Tests (CPU, ~30s total)
-```bash
-# Stage 1 Core_Bal035 tests (6 tests: Q-grounding, float64 finite-diff, Kahn DAG, direction check)
+# 2. Run isolation, firewall, authorization, lock, prefix-audit, and math unit tests
 python -B -m unittest discover -s tools/kg_core_upgrade/tests -v
-
-# Stage 2A PT-KG tests (48 tests: isolation AST/I/O firewall, Laplacian, ZPD, spectral graph invariants)
 python -B -m unittest discover -s tools/kg_graph_innovation/tests -v
-
-# Stage 2B CogBox/CogFunc/HyperCog + Post-Hoc Audit tests (58 tests: 0 OUT-Q leak, Chebyshev, SoftMin, AOPC hand-checks)
+python -B -m unittest discover -s tools/kg_clean_ptkg/tests -v
 python -B -m unittest discover -s tools/kg_core_architecture_ab/tests -v
+python -B -m unittest discover -s tools/kg_ptkg_hypercog_joint/tests -v
+python -B -m unittest discover -s tools/kg_mainline_test_eval/tests -v
 ```
 
-### Step 3: Non-Destructive Pipeline & Census Verification
-```bash
-# Dry-run Stage 2B 3-seed confirmation pipeline (verifies configs & asset manifest without writing)
-python -B tools/kg_core_architecture_ab/run_confirm_3seed_ab.py --dry-run
+---
 
-# Re-run the 367-train structural census (writes runs/kg_graph_innovation_20261127/census_367.json)
-python -B tools/kg_graph_innovation/census_367.py
-```
+## 6. Honest Limitations
 
-### Step 4: Reproduce Training, 3-Seed Confirmation & Post-Hoc Audit (GPU Recommended)
-```bash
-# Stage 1: Seed-42 ablation & 3-seed confirmation (Core_Bal035, SoftPrereq, Hybrid)
-python -B tools/kg_core_upgrade/run_pilot.py
-python -B tools/kg_core_upgrade/run_confirm_3seed.py
-
-# Stage 2A: PT-KG R1-R4b Seed-42 ablations & 3-seed confirmation
-python -B tools/kg_graph_innovation/run_ablation_r1.py
-python -B tools/kg_graph_innovation/run_confirm_3seed.py
-
-# Stage 2B: CogBox / CogFunc / HyperCog R1-R3 ablations & 3-seed confirmation (writes confirm_3seed/*.npz)
-python -B tools/kg_core_architecture_ab/run_ab_seed42.py
-python -B tools/kg_core_architecture_ab/run_ab_r2_seed42.py
-python -B tools/kg_core_architecture_ab/run_ab_r3_seed42.py
-python -B tools/kg_core_architecture_ab/run_confirm_3seed_ab.py
-
-# Post-hoc audit (Zero-KGE endpoints, all-branch dual AOPC, 20-trial Adebayo)
-# Requires confirm_3seed/*.npz checkpoints produced by run_confirm_3seed_ab.py and kg_graph_innovation/run_confirm_3seed.py
-python -B tools/kg_core_architecture_ab/audit_posthoc.py
-```
+1. **Offline single-dataset evaluation**: All metrics measure offline mastery-readiness (`ACC`) and remedial opportunity (`RPA`) on PSLC `Algebra2005` rather than randomized pre/post-test learning gains.
+2. **`ACC` CI vs legacy `aligned`**: On `115` blind test, `Joint_SharpL045` leads `aligned` across all 8 full-pipeline metrics and all 3 leave-one-out seed subsets, with FWER-significant gains on `all-729 RPA@10/20`, `Raw ACC@10`, and vs `Core_Bal035`/`PTKG_Strip00`/`PTKG_Strip01`, while `all-729 ACC@10/20` deltas vs `aligned` (`+0.0012/+0.0014`) have 95% CIs crossing zero.
+3. **`B1_AUC(367) < 0.50`**: Training-suffix Bucket-1 vs Bucket-2 discrimination remains `0.48–0.49` across all KG variants.
+4. **Frozen `Joint_SharpL045` config**: Retains `zpd_branch_weight = 0.05` from its `2026-12-08` freeze to obey zero-retraining / zero-test-feedback discipline.

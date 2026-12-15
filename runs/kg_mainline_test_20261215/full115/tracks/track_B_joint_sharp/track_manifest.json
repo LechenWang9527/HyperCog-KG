@@ -1,0 +1,76 @@
+{
+  "track_id": "track_B_joint_sharp",
+  "display_name": "Joint_SharpL045",
+  "family": "Route B (Graph + HyperCog SoftMin)",
+  "scorer_kind": "joint",
+  "mode": "full115",
+  "n_eval_students": 115,
+  "pool_size": 729,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "uses_ability_anchor": true,
+  "is_reference_anchor": false,
+  "notes": "Frozen 12/08 PTKG_Unified + HyperCog SoftMin (lambda=0.45, tau=0.8, zpd=0.05).",
+  "config_overrides": {
+    "name": "Joint_04_Joint_SharpL045",
+    "use_denoised_covers": true,
+    "use_coreq_edges": true,
+    "use_subset_edges": true,
+    "use_diff_anchors": true,
+    "zpd_branch_weight": 0.05,
+    "w_ml": 1.0,
+    "w_pk": 0.35,
+    "w_fr": 0.35,
+    "prereq_hop_weight": 0.2,
+    "agg_mode": "softmin",
+    "conj_lambda": 0.45,
+    "conj_tau": 0.8
+  },
+  "lvl_anchor_max_abs_delta_per_seed": [
+    0.037361614406108856,
+    0.03409937024116516,
+    0.03686803951859474
+  ],
+  "attribution_per_seed": [
+    {
+      "ml_in_q_corr_mean": 0.8414582589081708,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.1911451445995796
+    },
+    {
+      "ml_in_q_corr_mean": 0.8147129452739788,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.1811078476845292
+    },
+    {
+      "ml_in_q_corr_mean": 0.827264650878607,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.16322543947703286
+    }
+  ],
+  "attribution_mean": {
+    "ml_in_q_corr_mean": 0.8278119516869188,
+    "ml_out_q_corr_mean": 0.0,
+    "ml_in_q_var_share": 0.17849281058704722
+  },
+  "prefix_audit": {
+    "eval_students": 115,
+    "original_prefix_steps": 99352,
+    "expanded_prefix_events": 144532,
+    "cut_rule_verified": true,
+    "expanded_source_rows_equal": true,
+    "frkc_exact_prefix_match": true,
+    "frkc_max_abs_diff": 0.0
+  },
+  "verified_input_hashes": {
+    "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_04_Joint_SharpL045/seed42.npz": "5bf0e32b9bf50174dc89aea678dad7dee876ad8c5e76bd83491f32f03eb57613",
+    "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_04_Joint_SharpL045/seed43.npz": "b99f4d8b3b93032e5131d09dade326f564d46c211aa45d219f3b179631ec5b42",
+    "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_04_Joint_SharpL045/seed44.npz": "fc0c5fe9e53c16906a6357e27ab4d010faacf3836f618351c8d964e1d999347e",
+    "runs/kg_ptkg_hypercog_joint_20261208/artifact_hashes.json": "ad9328385208c97131f1d5c71c82cc66be2d7044fad462a28e6d0ec3f7c1595a"
+  },
+  "predictions_sha256": "a00dd3b6f8dabed45906100ff9fb1c75cd96180c4049dfac2121c517560aba34",
+  "completed_utc": "2026-12-15T02:34:08.281857+00:00"
+}

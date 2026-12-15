@@ -1,0 +1,70 @@
+{
+  "track_id": "track_00_corebal035",
+  "display_name": "Core_Bal035",
+  "family": "Layer-1 Backbone (Ref)",
+  "scorer_kind": "innovation",
+  "mode": "full115",
+  "n_eval_students": 115,
+  "pool_size": 729,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "uses_ability_anchor": false,
+  "is_reference_anchor": true,
+  "notes": "Frozen Layer-1 Q-grounded backbone (1563 active entities, zpd=0.0).",
+  "config_overrides": {
+    "name": "Core_Bal035",
+    "use_diff_anchors": false,
+    "zpd_branch_weight": 0.0,
+    "w_ml": 1.0,
+    "w_pk": 0.35,
+    "w_fr": 0.35,
+    "prereq_hop_weight": 0.2
+  },
+  "lvl_anchor_max_abs_delta_per_seed": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "attribution_per_seed": [
+    {
+      "ml_in_q_corr_mean": 0.8379660034284483,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.2163222378957136
+    },
+    {
+      "ml_in_q_corr_mean": 0.811639253048364,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.21126419058045742
+    },
+    {
+      "ml_in_q_corr_mean": 0.819664026082276,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.20314858630177304
+    }
+  ],
+  "attribution_mean": {
+    "ml_in_q_corr_mean": 0.8230897608530294,
+    "ml_out_q_corr_mean": 0.0,
+    "ml_in_q_var_share": 0.21024500492598133
+  },
+  "prefix_audit": {
+    "eval_students": 115,
+    "original_prefix_steps": 99352,
+    "expanded_prefix_events": 144532,
+    "cut_rule_verified": true,
+    "expanded_source_rows_equal": true,
+    "frkc_exact_prefix_match": true,
+    "frkc_max_abs_diff": 0.0
+  },
+  "verified_input_hashes": {
+    "runs/kg_graph_innovation_20261127/confirm_3seed/Core_Bal035/seed42.npz": "f88efc575f638df6a805210ae5e68f02aa62943a7cfd370fd40f12debbc2ad82",
+    "runs/kg_graph_innovation_20261127/confirm_3seed/Core_Bal035/seed43.npz": "9c8a0629c5d7f060984e41616bf9a877938e1f00faf2b82c62eab7ed7eb9068b",
+    "runs/kg_graph_innovation_20261127/confirm_3seed/Core_Bal035/seed44.npz": "e6d04608d0e6313346c1a3f99051f9fb61bc63272573f75ea1141eda0e719526",
+    "runs/kg_graph_innovation_20261127/artifact_hashes.json": "9ad3e937f9071b1030ac43beb4a9b2b1332819f1e72de61f6eca4f68eb033fa8"
+  },
+  "predictions_sha256": "040c80ea0f93e8b9d8c6da433e719b66f5866567c1f53f9f6b14bad7e844e2f6",
+  "completed_utc": "2026-12-15T02:33:04.446012+00:00"
+}

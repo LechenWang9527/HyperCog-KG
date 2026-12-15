@@ -1,0 +1,9 @@
+{
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_00_NoAnchors_NoZPD/seed42.npz": "4abef9ce0ed13c693acd5cf4e8f92838c370c87d0f0b4cbfbbdb4918ac1b27ec",
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_00_NoAnchors_NoZPD/seed43.npz": "9e6d3a5c12d6800a004e85a5a7b8c6c1bfad6629ce76696dfd99d99e853a9c10",
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_00_NoAnchors_NoZPD/seed44.npz": "7f6a11b8ba86c54d8ff8f93077848ba9095e543d73f0b6cc4d5a078e521c5485",
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_01_KeepAnchors_NoZPD/seed42.npz": "317b254962fe8f11c34c5650f3034ad2ce7eed03bd82b3001a96de6f917d3e86",
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_01_KeepAnchors_NoZPD/seed43.npz": "bb9e5e6ad4080f895ec524a926a5890ffd91938a89648a31527c8e3cb4a7f7ca",
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_01_KeepAnchors_NoZPD/seed44.npz": "bae3bf779a7434285d28fc8d90ef54256aa7dbbc36cca5f7d3a403daec7a0ba5",
+  "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed_summary.json": "6b8730b6c062d490b71e50533f232cfebaef093b4314615dfa9decd21b45bddb"
+}

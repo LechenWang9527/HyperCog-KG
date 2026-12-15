@@ -1,0 +1,18 @@
+{
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_00_CoreBal035/seed42.npz": "ca8ac134d9cf71e87a06fb937401df4b782e515b71722cd8a9a72abdcebdc6d2",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_00_CoreBal035/seed43.npz": "c3678d633473488d9e2b2009bd45418b78f60dfa80f9105cfa21c93dc1c11716",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_00_CoreBal035/seed44.npz": "421d40113476fae2d31d623c395cefa98e71f283d77477d5b018812d15a716c6",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_01_HyperCog_SharpL045/seed42.npz": "3a00b133a67a7464d34b561ce296d39fced3c8fbc30b9f02354b5a3e7e242221",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_01_HyperCog_SharpL045/seed43.npz": "4c795fcda460cb0c77353dec893f1443b0efd87ad96c9397cc3b11b779bfe8d2",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_01_HyperCog_SharpL045/seed44.npz": "058ee00c03ad99dfa011303da5255a33a02bea44f95f839bd031b98faedf1871",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_02_PTKG_Unified/seed42.npz": "fcb331d9eb033d88c2bab44e0ca9d5362bc2722201eec336fbcdaed3fb0b6df3",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_02_PTKG_Unified/seed43.npz": "7b6db524b45808ca06301ab1d0976279a400955b0757f51478e7c2afd4af6859",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_02_PTKG_Unified/seed44.npz": "abb35d80c0ec7b04f75edbc484534a53bca6e5409e3d2ff9837509d063340555",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_03_Joint_L030/seed42.npz": "4a59554b80f47e200221e7920798db348b9b2af34d5d09102aad160fdf329e14",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_03_Joint_L030/seed43.npz": "c4eae5edca2f3ba2905297d9f3e9668a8d3e0ce477a511a5a3fcb93e02367c3a",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_03_Joint_L030/seed44.npz": "aa8b7cbd756ce719c469f1446c96bf33e348d40c855536be16c857e9b0b4fffa",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_04_Joint_SharpL045/seed42.npz": "5bf0e32b9bf50174dc89aea678dad7dee876ad8c5e76bd83491f32f03eb57613",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_04_Joint_SharpL045/seed43.npz": "b99f4d8b3b93032e5131d09dade326f564d46c211aa45d219f3b179631ec5b42",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed/Joint_04_Joint_SharpL045/seed44.npz": "fc0c5fe9e53c16906a6357e27ab4d010faacf3836f618351c8d964e1d999347e",
+  "runs/kg_ptkg_hypercog_joint_20261208/confirm_3seed_summary.json": "7e76e59f607863d7d678bacb2f8a6fda89a5c1082e967ba1ce880fe3225253ed"
+}

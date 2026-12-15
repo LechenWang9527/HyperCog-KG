@@ -1,0 +1,73 @@
+{
+  "track_id": "track_A2_strip01",
+  "display_name": "PTKG_Strip01_WithAnchors",
+  "family": "Route A2 (Pure Graph Complete)",
+  "scorer_kind": "innovation",
+  "mode": "full115",
+  "n_eval_students": 115,
+  "pool_size": 729,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "uses_ability_anchor": false,
+  "is_reference_anchor": false,
+  "notes": "Strip_00 + 21 train-only difficulty/ability anchor edges; 0 scoring edits (zpd=0.0).",
+  "config_overrides": {
+    "name": "Strip_01_KeepAnchors_NoZPD",
+    "use_denoised_covers": true,
+    "use_coreq_edges": true,
+    "use_subset_edges": true,
+    "use_diff_anchors": true,
+    "zpd_branch_weight": 0.0,
+    "w_ml": 1.0,
+    "w_pk": 0.35,
+    "w_fr": 0.35,
+    "prereq_hop_weight": 0.2
+  },
+  "lvl_anchor_max_abs_delta_per_seed": [
+    0.03736073896288872,
+    0.03409653156995773,
+    0.03684491664171219
+  ],
+  "attribution_per_seed": [
+    {
+      "ml_in_q_corr_mean": 0.8428205723661899,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.20449035084442305
+    },
+    {
+      "ml_in_q_corr_mean": 0.8184876049310404,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.2094395619788666
+    },
+    {
+      "ml_in_q_corr_mean": 0.8298536074702957,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.1975861717548609
+    }
+  ],
+  "attribution_mean": {
+    "ml_in_q_corr_mean": 0.8303872615891753,
+    "ml_out_q_corr_mean": 0.0,
+    "ml_in_q_var_share": 0.20383869485938352
+  },
+  "prefix_audit": {
+    "eval_students": 115,
+    "original_prefix_steps": 99352,
+    "expanded_prefix_events": 144532,
+    "cut_rule_verified": true,
+    "expanded_source_rows_equal": true,
+    "frkc_exact_prefix_match": true,
+    "frkc_max_abs_diff": 0.0
+  },
+  "verified_input_hashes": {
+    "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_01_KeepAnchors_NoZPD/seed42.npz": "317b254962fe8f11c34c5650f3034ad2ce7eed03bd82b3001a96de6f917d3e86",
+    "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_01_KeepAnchors_NoZPD/seed43.npz": "bb9e5e6ad4080f895ec524a926a5890ffd91938a89648a31527c8e3cb4a7f7ca",
+    "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_01_KeepAnchors_NoZPD/seed44.npz": "bae3bf779a7434285d28fc8d90ef54256aa7dbbc36cca5f7d3a403daec7a0ba5",
+    "runs/kg_ptkg_strip_zpd_20261215/artifact_hashes.json": "ec21e65eca1c4460271e1efaf02f0d4e5bfe910c1ba0f5b31e37134375631764"
+  },
+  "predictions_sha256": "a9d1090c4ff10a849e90a22c1eb1cd0f4012d51422abbfd8e443a7dad917fbf1",
+  "completed_utc": "2026-12-15T02:33:41.040205+00:00"
+}

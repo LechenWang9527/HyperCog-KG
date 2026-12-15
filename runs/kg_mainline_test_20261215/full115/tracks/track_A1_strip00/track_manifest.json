@@ -1,0 +1,73 @@
+{
+  "track_id": "track_A1_strip00",
+  "display_name": "PTKG_Strip00_PureConcept",
+  "family": "Route A1 (Pure Graph Minimal)",
+  "scorer_kind": "innovation",
+  "mode": "full115",
+  "n_eval_students": 115,
+  "pool_size": 729,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "uses_ability_anchor": false,
+  "is_reference_anchor": false,
+  "notes": "StratLap + denoised covers + coreq/subset aux + spectral; 0 new entities, 0 scoring edits (zpd=0.0).",
+  "config_overrides": {
+    "name": "Strip_00_NoAnchors_NoZPD",
+    "use_denoised_covers": true,
+    "use_coreq_edges": true,
+    "use_subset_edges": true,
+    "use_diff_anchors": false,
+    "zpd_branch_weight": 0.0,
+    "w_ml": 1.0,
+    "w_pk": 0.35,
+    "w_fr": 0.35,
+    "prereq_hop_weight": 0.2
+  },
+  "lvl_anchor_max_abs_delta_per_seed": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "attribution_per_seed": [
+    {
+      "ml_in_q_corr_mean": 0.844410178383956,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.2097731717553295
+    },
+    {
+      "ml_in_q_corr_mean": 0.825216340791213,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.21670676044001272
+    },
+    {
+      "ml_in_q_corr_mean": 0.8341979524223976,
+      "ml_out_q_corr_mean": 0.0,
+      "ml_in_q_var_share": 0.20366786044281118
+    }
+  ],
+  "attribution_mean": {
+    "ml_in_q_corr_mean": 0.8346081571991889,
+    "ml_out_q_corr_mean": 0.0,
+    "ml_in_q_var_share": 0.21004926421271777
+  },
+  "prefix_audit": {
+    "eval_students": 115,
+    "original_prefix_steps": 99352,
+    "expanded_prefix_events": 144532,
+    "cut_rule_verified": true,
+    "expanded_source_rows_equal": true,
+    "frkc_exact_prefix_match": true,
+    "frkc_max_abs_diff": 0.0
+  },
+  "verified_input_hashes": {
+    "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_00_NoAnchors_NoZPD/seed42.npz": "4abef9ce0ed13c693acd5cf4e8f92838c370c87d0f0b4cbfbbdb4918ac1b27ec",
+    "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_00_NoAnchors_NoZPD/seed43.npz": "9e6d3a5c12d6800a004e85a5a7b8c6c1bfad6629ce76696dfd99d99e853a9c10",
+    "runs/kg_ptkg_strip_zpd_20261215/confirm_3seed/Strip_00_NoAnchors_NoZPD/seed44.npz": "7f6a11b8ba86c54d8ff8f93077848ba9095e543d73f0b6cc4d5a078e521c5485",
+    "runs/kg_ptkg_strip_zpd_20261215/artifact_hashes.json": "ec21e65eca1c4460271e1efaf02f0d4e5bfe910c1ba0f5b31e37134375631764"
+  },
+  "predictions_sha256": "f96ba200e2c2e8b7a3f29cbed773865be54eb22dce0d38fe4f3b8548473f301e",
+  "completed_utc": "2026-12-15T02:33:22.624121+00:00"
+}

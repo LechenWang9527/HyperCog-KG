@@ -1,0 +1,15 @@
+{
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_00_CoreBal035/seed42.npz": "3d0918c447e5abc442b5d7c8032074847a2116cce3152356911b22d09d875778",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_00_CoreBal035/seed43.npz": "7fd9db78b8319925050a75f5d9e4b71681a53285a9f3c060be83206e0c829864",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_00_CoreBal035/seed44.npz": "832c375805a5d50a5f267d53cdaf86df588e2b119890e973f4e583f29f367d3e",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_01_StratLap_DenCov/seed42.npz": "7f2dbedf8c57627ea4f5a625e166de06b46c597fa57a31f95ac22fdc2c684f8a",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_01_StratLap_DenCov/seed43.npz": "6ea656a31b091a8be283408b989abf474d863ea140fae8ac7e9cb1f5c02b4d5d",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_01_StratLap_DenCov/seed44.npz": "999a6275ba105f58a8f09b923e374bdfffc477f6dc8ced7d84e7b809477f9f48",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_02_PurePTKG_CoreqOnly/seed42.npz": "e728a63d59efb69f85519dda12b38559416dab86bce649946e14a5e991f1c436",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_02_PurePTKG_CoreqOnly/seed43.npz": "75047ab59ef6778a762310af798c0a70626baee583e5f0d52a94258f559be3b1",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_02_PurePTKG_CoreqOnly/seed44.npz": "b3c17c6d324e383a1a726812ecdae5e8c69304c7cb12f53d8180b8b876458ca0",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_03_PurePTKG_CoreqPeer/seed42.npz": "0c9ad7febfdf0f30e3b3a20e730f0490f68c9cb0b01b24a63594de899c24cbaa",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_03_PurePTKG_CoreqPeer/seed43.npz": "b152c0f7adab14998d902993aa23f20dd6f41e9ca1645405c83a42440fab7b8d",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed/Clean_03_PurePTKG_CoreqPeer/seed44.npz": "1d8f2c3b25bf3c9c2fa2ae990d784c5e23b7fd1fa2a1035299561787f1bbc783",
+  "runs/kg_clean_ptkg_20261210/confirm_3seed_summary.json": "53dc6ab7013d894c01bdf09e7fc5e6b6dd4a727450d1296edd7c1ab86ba2786c"
+}
